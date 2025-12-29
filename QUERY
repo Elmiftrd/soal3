@@ -1,0 +1,26 @@
+SELECT
+  a.date_start,
+  a.date_end,
+  a.user_id,
+  a.order_rank,
+  FORMAT(a.premium, 0) AS premium,
+  FORMAT(SUM(b.premium), 0) AS active_premium,
+  CASE
+    WHEN SUM(b.premium) >= 300000 THEN 'TRUE'
+    ELSE 'FALSE'
+  END AS flag
+FROM INSURANCE_ORDERS a
+JOIN INSURANCE_ORDERS b
+  ON a.user_id = b.user_id
+ AND b.order_rank <= a.order_rank
+ AND b.date_end >= a.date_start
+GROUP BY
+  a.date_start,
+  a.date_end,
+  a.user_id,
+  a.order_rank,
+  a.premium
+ORDER BY
+  CASE WHEN a.user_id = 902742983 THEN 0 ELSE 1 END,
+  a.user_id,
+  a.order_rank;
